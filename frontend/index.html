@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Intelligence Dashboard</title>
+  <link rel="stylesheet" href="/frontend/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="logo">&#x1F4C8; StockIQ</span>
+      <span class="subtitle">NSE Intelligence Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <span id="last-updated" class="last-updated"></span>
+      <button id="btn-refresh" class="btn-refresh" onclick="refreshData()">&#x21BB; Refresh Data</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Companies</div>
+      <input id="search-input" class="search-input" type="text" placeholder="Search symbol..." oninput="filterCompanies(this.value)" />
+      <ul id="company-list" class="company-list"></ul>
+    </aside>
+
+    <!-- Main content -->
+    <main class="content">
+      <!-- KPI Cards -->
+      <section class="kpi-row" id="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">Current Price</div>
+          <div class="kpi-value" id="kpi-price">—</div>
+          <div id="kpi-return" class="kpi-badge">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">52-Week High</div>
+          <div class="kpi-value" id="kpi-52h">—</div>
+          <div class="kpi-sub" id="kpi-vs-high">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">52-Week Low</div>
+          <div class="kpi-value" id="kpi-52l">—</div>
+          <div class="kpi-sub" id="kpi-vs-low">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">7-Day MA</div>
+          <div class="kpi-value" id="kpi-ma7">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Volatility Score</div>
+          <div class="kpi-value" id="kpi-vol">—</div>
+          <div class="vol-bar-bg"><div class="vol-bar-fill" id="vol-bar"></div></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Volume</div>
+          <div class="kpi-value" id="kpi-avgvol">—</div>
+        </div>
+      </section>
+
+      <!-- Chart area -->
+      <section class="chart-section">
+        <div class="chart-header">
+          <span id="chart-title" class="chart-title">Select a company</span>
+          <div class="chart-controls">
+            <div class="day-filters">
+              <button class="day-btn" data-days="30" onclick="setDays(30)">30D</button>
+              <button class="day-btn active" data-days="90" onclick="setDays(90)">90D</button>
+              <button class="day-btn" data-days="180" onclick="setDays(180)">180D</button>
+            </div>
+            <label class="predict-toggle">
+              <input type="checkbox" id="predict-toggle" onchange="togglePrediction()" />
+              <span>AI Forecast</span>
+            </label>
+            <button class="btn-compare" id="btn-compare" onclick="toggleComparePanel()" disabled>Compare</button>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="price-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- Compare panel -->
+      <section class="compare-section" id="compare-section" style="display:none;">
+        <div class="chart-header">
+          <span class="chart-title">Compare Performance (Normalized to 100)</span>
+          <button class="btn-close" onclick="closeCompare()">&#x2715; Close</button>
+        </div>
+        <div class="compare-controls">
+          <label>Compare with:
+            <select id="compare-select" onchange="loadComparison()">
+              <option value="">— Select —</option>
+            </select>
+          </label>
+        </div>
+        <div class="chart-container">
+          <canvas id="compare-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- Gainers / Losers -->
+      <section class="movers-section">
+        <div class="movers-col">
+          <div class="movers-title gainers-title">&#x1F4C8; Top Gainers</div>
+          <div id="gainers-list" class="movers-list"></div>
+        </div>
+        <div class="movers-col">
+          <div class="movers-title losers-title">&#x1F4C9; Top Losers</div>
+          <div id="losers-list" class="movers-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/frontend/app.js"></script>
+</body>
+</html>
